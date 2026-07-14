@@ -1,130 +1,768 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code&display=swap" rel="stylesheet">
-    <title>Portfolio - Arghyadeep</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Arghyadeep Kundu — Site Reliability Engineer, Opensource Enthusiast & Contributor, Bibliophile.">
+  <title>Arghyadeep Kundu — Site Reliability Engineer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #08000c;
+      --bg-soft: #100318;
+      --surface: rgba(255, 255, 255, 0.04);
+      --surface-hover: rgba(255, 255, 255, 0.07);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #e8f2f0;
+      --text-dim: #9aa8b0;
+      --accent-1: #ff2e63;
+      --accent-2: #7b2ff7;
+      --accent-3: #08d9d6;
+      --gradient: linear-gradient(100deg, var(--accent-1), var(--accent-2) 50%, var(--accent-3));
+      --mono: 'Fira Code', ui-monospace, monospace;
+      --sans: 'Space Grotesk', system-ui, sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    ::selection { background: var(--accent-2); color: #fff; }
+
+    /* ── Animated backdrop ─────────────────────────── */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 60% 50% at 15% 10%, rgba(123, 47, 247, 0.16), transparent 60%),
+        radial-gradient(ellipse 50% 40% at 85% 20%, rgba(255, 46, 99, 0.11), transparent 60%),
+        radial-gradient(ellipse 60% 50% at 50% 100%, rgba(8, 217, 214, 0.08), transparent 60%),
+        var(--bg);
+    }
+    .backdrop::before {
+      content: "";
+      position: absolute;
+      inset: -50%;
+      background:
+        radial-gradient(circle 400px at 30% 30%, rgba(123, 47, 247, 0.12), transparent),
+        radial-gradient(circle 340px at 70% 60%, rgba(255, 46, 99, 0.09), transparent),
+        radial-gradient(circle 380px at 50% 80%, rgba(8, 217, 214, 0.07), transparent);
+      animation: drift 24s ease-in-out infinite alternate;
+    }
+    @keyframes drift {
+      from { transform: translate(-4%, -3%) rotate(0deg); }
+      to   { transform: translate(4%, 3%) rotate(6deg); }
+    }
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 20%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 20%, transparent 80%);
+    }
+
+    /* ── Nav ───────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(12, 2, 18, 0.65);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    nav::-webkit-scrollbar { display: none; }
+    nav .brand {
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-decoration: none;
+    }
+    nav a.nav-link {
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 999px;
+      transition: color 0.2s, background 0.2s;
+    }
+    nav a.nav-link:hover,
+    nav a.nav-link.active {
+      color: var(--text);
+      background: var(--surface-hover);
+    }
+
+    /* ── Layout ────────────────────────────────────── */
+    main { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+
+    section { padding: 96px 0 32px; scroll-margin-top: 48px; }
+
+    .section-tag {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--accent-3);
+      letter-spacing: 0.08em;
+    }
+    .section-tag::before { content: "// "; opacity: 0.6; }
+
+    h2 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 8px 0 32px;
+    }
+    h2 .dot { color: var(--accent-1); }
+
+    /* ── Hero ──────────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 120px 0 60px;
+    }
+    .hero-greeting {
+      font-family: var(--mono);
+      color: var(--accent-3);
+      font-size: 1rem;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-size: clamp(2.6rem, 8vw, 5.2rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin-bottom: 20px;
+    }
+    .hero h1 .gradient-text {
+      background: var(--gradient);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shine 6s linear infinite;
+    }
+    @keyframes shine {
+      to { background-position: 200% center; }
+    }
+    .hero .typewriter {
+      font-family: var(--mono);
+      font-size: clamp(1rem, 2.5vw, 1.35rem);
+      color: var(--text-dim);
+      min-height: 1.8em;
+      margin-bottom: 32px;
+    }
+    .hero .typewriter .cursor {
+      display: inline-block;
+      width: 0.6em;
+      color: var(--accent-1);
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .hero-cta { display: flex; gap: 16px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 26px;
+      border-radius: 12px;
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .btn-primary {
+      background: var(--gradient);
+      background-size: 150% auto;
+      color: #fff;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(123, 47, 247, 0.4);
+    }
+    .btn-ghost {
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+    }
+    .btn-ghost:hover {
+      transform: translateY(-2px);
+      background: var(--surface-hover);
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--text-dim);
+      font-size: 1.4rem;
+      animation: bob 2s ease-in-out infinite;
+      text-decoration: none;
+    }
+    @keyframes bob {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, 8px); }
+    }
+
+    /* ── About (terminal card) ─────────────────────── */
+    .terminal {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(16, 6, 24, 0.7);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    }
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .terminal-bar .dot-btn {
+      width: 12px; height: 12px; border-radius: 50%;
+    }
+    .terminal-bar .dot-btn:nth-child(1) { background: #ff5f57; }
+    .terminal-bar .dot-btn:nth-child(2) { background: #febc2e; }
+    .terminal-bar .dot-btn:nth-child(3) { background: #28c840; }
+    .terminal-bar .title {
+      margin-left: auto;
+      margin-right: auto;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+    .terminal-body {
+      padding: 28px 32px;
+      font-family: var(--mono);
+      font-size: 0.95rem;
+    }
+    .terminal-body .prompt { color: var(--accent-3); }
+    .terminal-body .cmd { color: var(--text); }
+    .terminal-body p {
+      color: var(--text-dim);
+      margin: 14px 0 0;
+    }
+    .terminal-body p strong { color: var(--text); font-weight: 600; }
+    .terminal-body .hl-1 { color: var(--accent-1); }
+    .terminal-body .hl-2 { color: #b48cf8; }
+    .terminal-body .hl-3 { color: var(--accent-3); }
+
+    /* ── Projects ──────────────────────────────────── */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.25s ease, border-color 0.25s, background 0.25s;
+      overflow: hidden;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(123, 47, 247, 0.14), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(123, 47, 247, 0.45);
+      background: var(--surface-hover);
+    }
+    .card:hover::before { opacity: 1; }
+    .card .card-icon { font-size: 1.6rem; line-height: 1; }
+    .card h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .card p {
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      flex: 1;
+    }
+    .card .tags { display: flex; gap: 8px; flex-wrap: wrap; }
+    .card .tag {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--accent-3);
+      background: rgba(8, 217, 214, 0.06);
+    }
+
+    /* ── Experience timeline ───────────────────────── */
+    .timeline {
+      position: relative;
+      padding-left: 36px;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--accent-1), var(--accent-2), var(--accent-3));
+      border-radius: 2px;
+      opacity: 0.6;
+    }
+    .timeline-item {
+      position: relative;
+      padding-bottom: 40px;
+    }
+    .timeline-item:last-child { padding-bottom: 0; }
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -34px;
+      top: 8px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 3px solid var(--accent-2);
+      box-shadow: 0 0 14px rgba(123, 47, 247, 0.7);
+    }
+    .timeline-item .period {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--accent-3);
+      letter-spacing: 0.05em;
+    }
+    .timeline-item h3 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin: 4px 0 2px;
+    }
+    .timeline-item .role { color: var(--text-dim); font-size: 0.95rem; }
+    .timeline-item.current h3::after {
+      content: "● current";
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      font-weight: 500;
+      color: #28c840;
+      margin-left: 12px;
+      vertical-align: middle;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── Skills ────────────────────────────────────── */
+    .skills-groups {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .skill-group {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      padding: 24px;
+    }
+    .skill-group h3 {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent-3);
+      margin-bottom: 16px;
+      letter-spacing: 0.05em;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+    .chip {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.03);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .chip:hover {
+      border-color: var(--accent-1);
+      transform: translateY(-2px);
+    }
+
+    /* ── Contact ───────────────────────────────────── */
+    .contact-intro {
+      color: var(--text-dim);
+      max-width: 560px;
+      margin-bottom: 32px;
+    }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+    }
+    .contact-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      text-decoration: none;
+      color: var(--text);
+      transition: transform 0.2s, border-color 0.2s, background 0.2s;
+    }
+    .contact-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(8, 217, 214, 0.5);
+      background: var(--surface-hover);
+    }
+    .contact-card .icon { font-size: 1.3rem; }
+    .contact-card .label {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .contact-card .value { font-size: 0.9rem; font-weight: 500; }
+
+    /* ── Footer ────────────────────────────────────── */
+    footer {
+      margin-top: 96px;
+      padding: 32px 24px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+    footer .heart { color: var(--accent-1); }
+
+    /* ── Scroll reveal ─────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+      html { scroll-behavior: auto; }
+    }
+
+    @media (max-width: 640px) {
+      nav .brand { display: none; }
+      section { padding: 72px 0 24px; }
+      .terminal-body { padding: 20px; font-size: 0.85rem; }
+    }
+  </style>
+  <noscript>
     <style>
-        body {
-            background-color: #0c0010;
-            color: #D5EDEA;
-            font-family: 'Fira Code', monospace;
-            line-height: 1.6;
-            margin: 0;
-            padding: 0;
-        }
-        header {
-            text-align: center;
-            padding: 20px;
-        }
-        .ascii-art {
-            font-family: monospace;
-            white-space: pre;
-            line-height: 1.25;
-            font-size: 0.75rem;
-            display: inline-block;
-            background: linear-gradient(90deg, crimson, blue);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: gradient-shift 5s infinite;
-        }
-        @keyframes gradient-shift {
-            0% {
-                background-position: 0%;
-            }
-            100% {
-                background-position: 100%;
-            }
-        }
-        nav {
-            text-align: center;
-            margin: 20px 0;
-        }
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin: 0 10px;
-        }
-        nav a:hover {
-            text-decoration: underline;
-        }
-        section {
-            max-width: 800px;
-            margin: 20px auto;
-            padding: 20px;
-        }
-        footer {
-            text-align: center;
-            padding: 10px;
-            margin-top: 20px;
-            border-top: 1px solid white;
-        }
+      .reveal { opacity: 1; transform: none; }
+      .hero .typewriter::after { content: "Site Reliability Engineer ⸽ Opensource Enthusiast & Contributor ⸽ Bibliophile"; }
     </style>
+  </noscript>
 </head>
 <body>
-    <header>
-        <div class="ascii-art">
- █████╗ ██████╗  ██████╗ ██╗  ██╗██╗   ██╗ █████╗ ██████╗ ███████╗███████╗██████╗     ██╗  ██╗██╗   ██╗███╗   ██╗██████╗ ██╗   ██╗
-██╔══██╗██╔══██╗██╔════╝ ██║  ██║╚██╗ ██╔╝██╔══██╗██╔══██╗██╔════╝██╔════╝██╔══██╗    ██║ ██╔╝██║   ██║████╗  ██║██╔══██╗██║   ██║
-███████║██████╔╝██║  ███╗███████║ ╚████╔╝ ███████║██║  ██║█████╗  █████╗  ██████╔╝    █████╔╝ ██║   ██║██╔██╗ ██║██║  ██║██║   ██║
-██╔══██║██╔══██╗██║   ██║██╔══██║  ╚██╔╝  ██╔══██║██║  ██║██╔══╝  ██╔══╝  ██╔═══╝     ██╔═██╗ ██║   ██║██║╚██╗██║██║  ██║██║   ██║
-██║  ██║██║  ██║╚██████╔╝██║  ██║   ██║   ██║  ██║██████╔╝███████╗███████╗██║         ██║  ██╗╚██████╔╝██║ ╚████║██████╔╝╚██████╔╝
-╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚═╝  ╚═╝╚═════╝ ╚══════╝╚══════╝╚═╝         ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚═════╝  ╚═════╝ 
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="grid-overlay" aria-hidden="true"></div>
+
+  <nav>
+    <a class="brand" href="#top">~/arghyadeep</a>
+    <a class="nav-link" href="#about">About</a>
+    <a class="nav-link" href="#projects">Projects</a>
+    <a class="nav-link" href="#experience">Experience</a>
+    <a class="nav-link" href="#skills">Skills</a>
+    <a class="nav-link" href="#contact">Contact</a>
+  </nav>
+
+  <main id="top">
+    <!-- ── Hero ── -->
+    <header class="hero">
+      <p class="hero-greeting">hello@world:~$ whoami</p>
+      <h1>Arghyadeep<br><span class="gradient-text">Kundu</span></h1>
+      <p class="typewriter"><span id="typed"></span><span class="cursor">▍</span></p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#projects">View Projects →</a>
+        <a class="btn btn-ghost" href="#contact">Get in Touch</a>
       </div>
-        <p>Site Reliability Engineer ⸽ Opensource Enthusiast & Contributor ⸽ Bibliophile</p>
+      <a class="scroll-hint" href="#about" aria-label="Scroll to About">▾</a>
     </header>
 
-    <nav>
-        <a class="link" href="#about">About</a>
-      <a>⟐</a>
-        <a href="#projects">Projects</a>
-      <a>⟐</a>
-      <a href="#experience">Experience</a>
-      <a>⟐</a>
-      <a href="#skills">Skills</a>
-      <a>⟐</a>
-        <a href="#contact">Contact</a>
-    </nav>
-
+    <!-- ── About ── -->
     <section id="about">
-        <h2>ABOUT ME</h2>
-        <p>Hello!👋 <br/>Former developer and DevOps engineer, currently thriving as a Site Reliability Engineer. <br/>Taming the tech beast by developing automation solutions at a finance company during the day. Fiddling with opensource software and AI solutions at night. When the digital dust settles, you'll find me escaping into the magical worlds of fiction.</p>
+      <p class="section-tag reveal">about</p>
+      <h2 class="reveal">About Me<span class="dot">.</span></h2>
+      <div class="terminal reveal">
+        <div class="terminal-bar">
+          <span class="dot-btn"></span><span class="dot-btn"></span><span class="dot-btn"></span>
+          <span class="title">arghyadeep@portfolio: ~/about</span>
+        </div>
+        <div class="terminal-body">
+          <span class="prompt">➜ ~ </span><span class="cmd">cat about-me.md</span>
+          <p>Hello! 👋</p>
+          <p>Former <strong class="hl-2">developer</strong> and <strong class="hl-2">DevOps engineer</strong>, currently thriving as a <strong class="hl-1">Site Reliability Engineer</strong>.</p>
+          <p>Taming the tech beast by developing <strong class="hl-3">automation solutions</strong> at a finance company during the day. Fiddling with <strong class="hl-3">opensource software</strong> and <strong class="hl-3">AI solutions</strong> at night.</p>
+          <p>When the digital dust settles, you'll find me escaping into the magical worlds of <strong class="hl-2">fiction</strong>. 📚</p>
+        </div>
+      </div>
     </section>
 
+    <!-- ── Projects ── -->
     <section id="projects">
-        <h2>PROJECTS</h2>
-        <ul style="list-style-type: '✨ ';">
-            <li>Google Sheets Logger<br/>A simple Node.js module for logging data in Google Sheets</li><br/>
-            <li>Async-Get-File<br/>A wrapper around download-file package to make it return a promise</li><br/>
-            <li>Vanes<br/>A NPM package which helps you to format your strings easily with placeholders. Comes in handy when you are importing the strings from another module</li><br/>
-          <li>OpenCV - Face Crop<br/>NPM package that auto-detects faces in a picture and crops them out</li><br/>
-          <li>Caddified-Jenkins-Docker<br/>Docker image of Jenkins with Caddy pre-installed so as to serve it over HTTPS right from the start.</li><br/>
-          <li>Caddified-Code-Server-Docker<br/>Docker image of Code-Server (Remote VSCode) with Caddy pre-installed so as to serve it over HTTPS right from the start.</li><br/>          
-        </ul>
+      <p class="section-tag reveal">projects</p>
+      <h2 class="reveal">Things I've Built<span class="dot">.</span></h2>
+      <div class="projects-grid">
+        <article class="card reveal">
+          <span class="card-icon">📊</span>
+          <h3>Google Sheets Logger</h3>
+          <p>A simple Node.js module for logging data in Google Sheets.</p>
+          <div class="tags"><span class="tag">Node.js</span><span class="tag">Google API</span></div>
+        </article>
+        <article class="card reveal">
+          <span class="card-icon">⚡</span>
+          <h3>Async-Get-File</h3>
+          <p>A wrapper around the download-file package to make it return a promise.</p>
+          <div class="tags"><span class="tag">Node.js</span><span class="tag">NPM</span></div>
+        </article>
+        <article class="card reveal">
+          <span class="card-icon">🪶</span>
+          <h3>Vanes</h3>
+          <p>An NPM package that helps you format your strings easily with placeholders. Comes in handy when you are importing strings from another module.</p>
+          <div class="tags"><span class="tag">NPM</span><span class="tag">JavaScript</span></div>
+        </article>
+        <article class="card reveal">
+          <span class="card-icon">👁️</span>
+          <h3>OpenCV — Face Crop</h3>
+          <p>NPM package that auto-detects faces in a picture and crops them out.</p>
+          <div class="tags"><span class="tag">OpenCV</span><span class="tag">NPM</span></div>
+        </article>
+        <article class="card reveal">
+          <span class="card-icon">🐳</span>
+          <h3>Caddified-Jenkins-Docker</h3>
+          <p>Docker image of Jenkins with Caddy pre-installed, serving it over HTTPS right from the start.</p>
+          <div class="tags"><span class="tag">Docker</span><span class="tag">Jenkins</span><span class="tag">Caddy</span></div>
+        </article>
+        <article class="card reveal">
+          <span class="card-icon">💻</span>
+          <h3>Caddified-Code-Server-Docker</h3>
+          <p>Docker image of Code-Server (remote VS Code) with Caddy pre-installed, serving it over HTTPS right from the start.</p>
+          <div class="tags"><span class="tag">Docker</span><span class="tag">Code-Server</span><span class="tag">Caddy</span></div>
+        </article>
+        <a class="card reveal" href="https://github.com/arghyadeep-k/whatismyip" target="_blank" rel="noopener">
+          <span class="card-icon">🌐</span>
+          <h3>whatismyip</h3>
+          <p>A lightweight Bash CLI that prints your public and local IP addresses, with Debian packaging and CI-tested with bats.</p>
+          <div class="tags"><span class="tag">Bash</span><span class="tag">CLI</span><span class="tag">Networking</span></div>
+        </a>
+      </div>
     </section>
-  
+
+    <!-- ── Experience ── -->
     <section id="experience">
-      <h2>EXPERIENCE</h2>
-      <ul style="list-style-type: '✨ ';">
-        <li>The OCC<br/>Associate Principal - SRE » [Dec 23 - Present]</li>
-        <li>Hexaware Technologies<br/> Sr. DevOps Engineer » [Jul 19 - Dec 23]</li>
-        <li>Cognizant Technology Solutions<br/>Associate - Projects » [Aug 16 - Jul 19]</li>
-      </ul>
-      </section>
-
-    <section id="contact">
-        <h2>CONTACT</h2>
-        <ul style="list-style-type: '✨ ';">
-          <li>Email: <a href="mailto:contact@arghyadeep.in">contact@arghyadeep.in</a></li>
-          <li>LinkedIn: <a href="https://www.linkedin.com/in/arghyadeep-kundu/" target="_blank">arghyadeep-kundu</a></li>
-          <li>GitHub: <a href="https://github.com/arghyadeep-k" target="_blank">arghyadeep-k</a></li>
-          <li>Codeberg: <a href="https://codeberg.org/arghyadeep" target="_blank">arghyadeep</a></li>
-      </ul>
+      <p class="section-tag reveal">experience</p>
+      <h2 class="reveal">Where I've Worked<span class="dot">.</span></h2>
+      <div class="timeline">
+        <div class="timeline-item current reveal">
+          <p class="period">Dec 2023 — Present</p>
+          <h3>The OCC</h3>
+          <p class="role">Associate Principal — Site Reliability Engineering</p>
+        </div>
+        <div class="timeline-item reveal">
+          <p class="period">Jul 2019 — Dec 2023</p>
+          <h3>Hexaware Technologies</h3>
+          <p class="role">Sr. DevOps Engineer</p>
+        </div>
+        <div class="timeline-item reveal">
+          <p class="period">Aug 2016 — Jul 2019</p>
+          <h3>Cognizant Technology Solutions</h3>
+          <p class="role">Associate — Projects</p>
+        </div>
+      </div>
     </section>
 
-    <footer>
-        <p>&copy; 2025 Arghyadeep Kundu. All rights reserved.</p>
-    </footer>
+    <!-- ── Skills ── -->
+    <section id="skills">
+      <p class="section-tag reveal">skills</p>
+      <h2 class="reveal">What I Work With<span class="dot">.</span></h2>
+      <div class="skills-groups">
+        <div class="skill-group reveal">
+          <h3>&gt; reliability &amp; ops</h3>
+          <div class="chips">
+            <span class="chip">SRE</span>
+            <span class="chip">Automation</span>
+            <span class="chip">Monitoring</span>
+            <span class="chip">Incident Response</span>
+            <span class="chip">CI/CD</span>
+          </div>
+        </div>
+        <div class="skill-group reveal">
+          <h3>&gt; tools &amp; platforms</h3>
+          <div class="chips">
+            <span class="chip">Docker</span>
+            <span class="chip">Jenkins</span>
+            <span class="chip">Caddy</span>
+            <span class="chip">Git</span>
+            <span class="chip">Linux</span>
+          </div>
+        </div>
+        <div class="skill-group reveal">
+          <h3>&gt; code &amp; beyond</h3>
+          <div class="chips">
+            <span class="chip">Node.js</span>
+            <span class="chip">JavaScript</span>
+            <span class="chip">OpenCV</span>
+            <span class="chip">AI Solutions</span>
+            <span class="chip">Opensource</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Contact ── -->
+    <section id="contact">
+      <p class="section-tag reveal">contact</p>
+      <h2 class="reveal">Let's Connect<span class="dot">.</span></h2>
+      <p class="contact-intro reveal">Whether it's about reliability engineering, opensource, or a good book — my inbox is always open.</p>
+      <div class="contact-grid">
+        <a class="contact-card reveal" href="mailto:contact@arghyadeep.in">
+          <span class="icon">✉️</span>
+          <span><span class="label">Email</span><br><span class="value">contact@arghyadeep.in</span></span>
+        </a>
+        <a class="contact-card reveal" href="https://www.linkedin.com/in/arghyadeep-kundu/" target="_blank" rel="noopener">
+          <span class="icon">💼</span>
+          <span><span class="label">LinkedIn</span><br><span class="value">arghyadeep-kundu</span></span>
+        </a>
+        <a class="contact-card reveal" href="https://github.com/arghyadeep-k" target="_blank" rel="noopener">
+          <span class="icon">🐙</span>
+          <span><span class="label">GitHub</span><br><span class="value">arghyadeep-k</span></span>
+        </a>
+        <a class="contact-card reveal" href="https://codeberg.org/arghyadeep" target="_blank" rel="noopener">
+          <span class="icon">⛰️</span>
+          <span><span class="label">Codeberg</span><br><span class="value">arghyadeep</span></span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 Arghyadeep Kundu. Crafted with <span class="heart">♥</span> and a lot of coffee.</p>
+  </footer>
+
+  <script>
+    // Typewriter effect for hero roles
+    const roles = [
+      "Site Reliability Engineer",
+      "Opensource Enthusiast & Contributor",
+      "Bibliophile"
+    ];
+    const typedEl = document.getElementById("typed");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reducedMotion) {
+      typedEl.textContent = roles.join(" ⸽ ");
+    } else {
+      let roleIdx = 0, charIdx = 0, deleting = false;
+      (function type() {
+        const current = roles[roleIdx];
+        typedEl.textContent = current.slice(0, charIdx);
+        let delay = deleting ? 30 : 70;
+        if (!deleting && charIdx === current.length) {
+          delay = 2000; deleting = true;
+        } else if (deleting && charIdx === 0) {
+          deleting = false;
+          roleIdx = (roleIdx + 1) % roles.length;
+          delay = 400;
+        } else {
+          charIdx += deleting ? -1 : 1;
+        }
+        setTimeout(type, delay);
+      })();
+    }
+
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+    // Spotlight follows cursor on project cards
+    document.querySelectorAll(".card").forEach((card) => {
+      card.addEventListener("pointermove", (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", (e.clientX - rect.left) + "px");
+        card.style.setProperty("--my", (e.clientY - rect.top) + "px");
+      });
+    });
+
+    // Highlight active nav link while scrolling
+    const navLinks = document.querySelectorAll("nav a.nav-link");
+    const sections = [...navLinks].map((a) => document.querySelector(a.getAttribute("href")));
+    const navObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id));
+        }
+      });
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    sections.forEach((s) => s && navObserver.observe(s));
+  </script>
 </body>
 </html>
